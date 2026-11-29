@@ -414,7 +414,6 @@ Emacs는 기본적으로 백업, 자동저장, 히스토리 파일을 소스 파
 (setq auto-save-file-name-transforms `((".*" ,(concat user-emacs-directory "auto-save-list/") t)))
 
 ;; 히스토리 설정
-(savehist-mode 1)
 (setq savehist-file (concat user-emacs-directory "savehist")) ;; 히스토리 파일
 (setq history-length t) ;; 전체 히스토리 저장
 (setq history-delete-duplicates t) ;; 중복된 히스토리 내역은 제거
@@ -423,6 +422,7 @@ Emacs는 기본적으로 백업, 자동저장, 히스토리 파일을 소스 파
       '(kill-ring
         search-ring
         regexp-search-ring)) ;; 추가적으로 저장할 히스토리 내역 설정
+(savehist-mode 1)
 #+END_SRC
 
 ** 기타 설정

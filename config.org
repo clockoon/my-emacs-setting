@@ -144,6 +144,7 @@ Emacs는 기본 garbage collection threshold를 작게 잡고 있는데, 이를 
          'silent 'inhibit-cookies)
       (goto-char (point-max))
       (eval-print-last-sexp)))
+  (setq straight-check-for-modifications '(check-on-save find-when-checking))
   (load bootstrap-file nil 'nomessage))
 
 #+END_SRC
@@ -488,8 +489,7 @@ org-mode는 기본적으로 많은 모듈을 포함하고 있으므로, 필요�
                     ol-docview
                     ol-info
                     org-mouse
-                    org-tempo
-                    org-screen))
+                    org-tempo))
 (org-load-modules-maybe t)) ;;use-package org Ends
 #+END_SRC
 
@@ -727,7 +727,8 @@ undo-tree는 버퍼의 변경사항 내역을 저장하고 시각적으로 보�
        (global-set-key (kbd "C-z") 'undo)
        (global-set-key (kbd "C-S-z") 'redo)))
     (setq undo-tree-visualizer-timestamps t)
-    (setq undo-tree-visualizer-diff t)))
+    (setq undo-tree-visualizer-diff t)
+    (setq undo-tree-history-directory-alist '(("." . "~/.emacs.d/undo")))))
 #+END_SRC
 
 *** treemacs

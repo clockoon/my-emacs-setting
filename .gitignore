@@ -9,3 +9,7 @@ elpa/*
 /kkcrc
 /config.html
 config.el
+eln-cache/*
+straight/*
+transient/*
+tramp

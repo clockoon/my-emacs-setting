@@ -816,7 +816,7 @@ asciidoc을 지원하기 위한 패키지를 추가합니다.
 
 #+begin_src emacs-lisp :tangle yes
 (use-package adoc-mode
-	:requires markup-faces
+	:after markup-faces
 	:mode "\\.adoc?\\'")
 
 (use-package markup-faces

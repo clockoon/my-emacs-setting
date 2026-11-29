@@ -880,9 +880,12 @@ asciidoc을 지원하기 위한 패키지를 추가합니다.
     (require 'smartparens-config))) ;; 기본 설정. M-x smartparens-mode를 통해서 언제든지 실해할 수 있습니다.
 #+END_SRC
 
-*** php-mode
+*** php-ts-mode
 #+BEGIN_SRC emacs-lisp :tangle yes
-(use-package php-mode)
+(use-package php-ts-mode
+  :ensure nil ; built-in since Emacs 30, or install php-mode from MELPA for 29
+  :mode ("\\.php\\'" "\\.phtml\\'")
+  :hook (php-ts-mode . eglot-ensure))
 #+END_SRC
 
 *** pdf-tools

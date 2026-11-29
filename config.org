@@ -452,12 +452,12 @@ org-mode는 설정 파일을 불러오는 데에도 쓸 수 있지만, 그 외�
 #+BEGIN_SRC emacs-lisp :tangle yes
 ;; org 공식 저장소가 작동하지 않을 경우를 대비하여 깃헙 저장소를 추가합니다.
 (condition-case nil
-    (use-package org-plus-contrib
+    (use-package org-contrib
       :mode (("\\.org$" . org-mode))
       :config (my/org-setting))
   (error
-   (use-package org-plus-contrib
-     :straight (org-plug-contrib :type git :host github :repo "bzg/org-mode"
+   (use-package org-contrib
+     :straight (org-contrib :type git :host github :repo "bzg/org-mode"
 				 :local-repo "org" :files (:defaults "contrib/lisp/*.el"))
      :mode (("\\.org$" . org-mode))
      :config (my/org-setting))))

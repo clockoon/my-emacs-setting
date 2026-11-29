@@ -195,8 +195,8 @@ Emacs는 기본 garbage collection threshold를 작게 잡고 있는데, 이를 
 ;; 로딩 속도가 느린 패키지는 *message* 버퍼에 표시합니다. 
 (setq use-package-verbose t) 
 
-;; use-package에서 불러오는 패키지가 설치되었는지 항상 확인하고, 설치되어 있지 않으면 자동으로 다운받아 설치합니다.
-(setq use-package-always-ensure t)
+;; diminish 옵션을 실행 가능하도록 패키지를 설치합니다.
+(use-package diminish :ensure t)
 #+END_SRC
 
 ** 한국어 설정
@@ -407,7 +407,7 @@ Emacs는 기본적으로 백업, 자동저장, 히스토리 파일을 소스 파
 (setq version-control t ;; enable VC
       vc-make-backup-files t ;; generate backup files
       kept-old-versions 0 ;; do not keep oldest versions 
-      ketp-new-versions 10 ;; keep many newest versions
+      kept-new-versions 10 ;; keep many newest versions
       delete-old-versions t) ;; automatically delete outdated backups
 
 ;; 자동저장 디렉토리
@@ -579,7 +579,6 @@ org-mode는 여러 형식으로 org 파일을 출판할 수 있게 합니다. �
 
 #+begin_src emacs-lisp :tangle yes
 (use-package org-roam
-  :ensure t
   :custom
   (org-roam-directory (file-truename "~/ROAM/"))
   :bind (("C-c n l" . org-roam-buffer-toggle)
@@ -746,7 +745,6 @@ undo-tree는 버퍼의 변경사항 내역을 저장하고 시각적으로 보�
 
 #+BEGIN_SRC emacs-lisp :tangle yes
   (use-package treemacs
-    :ensure t
     :defer t
     :bind
     (:map global-map

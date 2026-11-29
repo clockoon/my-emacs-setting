@@ -471,7 +471,7 @@ org-mode는 설정 파일을 불러오는 데에도 쓸 수 있지만, 그 외�
   (progn
     (setq org-startup-indented t)
     (setq org-hide-leading-stars nil)
-    (setq org-adapt-indentation n)
+    (setq org-adapt-indentation nil)
     (setq org-src-preserve-indentation t)
     (setq org-indent-mode-turns-on-hiding-stars nil)
     )

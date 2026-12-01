@@ -13,3 +13,5 @@ eln-cache/*
 straight/*
 transient/*
 tramp
+*.elc
+user-proxy.el

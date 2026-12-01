@@ -450,166 +450,6 @@ use-package를 설치하는 방법에 관한 내용은 [[use-package 설치]]를
 
 - =:defer=: Emacs 로드 시 동시에 실행하는 것이 아니라, 필요할 때에만 로드하도록 하여 초기 기동 시간을 절약합니다.
 
-** org
-org-mode는 설정 파일을 불러오는 데에도 쓸 수 있지만, 그 외에도 수많은 기능을 수행할 수 있습니다. 블로그를 작성하는 데에도, 노트를 작성하는 데에도, 스케쥴을 관리하는 데에도, 할일을 정리하는 데에도 쓸 수 있습니다.
-
-#+BEGIN_SRC emacs-lisp :tangle yes
-(use-package org
-  :straight (:type built-in) ; 내장 Org 사용
-  :mode ("\\.org\\'" . org-mode)
-  :config (my/org-setting))
-
-(defun my/org-setting ()
-  "orgmode 설치 후 추가 설정을 진행합니다."
-  ;; 기본적으로 org-mode는 shift + 방향키로 블록 선택하는 것을 막아놓고 있습니다. 이를 옵션을 통해 해제해 줍니다.
-  (setq org-support-shift-select t) 
-
-  ;; org-mode 문서를, 항목의 깊이에 따라 들여쓰기된 상태로 보이도록 설정합니다. 단, heading의 star는 숨기지 않습니다.
-  (progn
-    (setq org-startup-indented t)
-    (setq org-hide-leading-stars nil)
-    (setq org-adapt-indentation nil)
-    (setq org-src-preserve-indentation t)
-    (setq org-indent-mode-turns-on-hiding-stars nil)
-    )
-
-  ;; org-mode는 기본적으로 강조문(굵게, 이탤릭 등)을 하나의 단어에 대해서만 적용하도록 하고 있습니다. 예컨대 *이렇게*는 굵게 글씨를 쓸 수 없습니다. 조사가 들어가는 한중일 언어에 쓰기에는 부적절한 정책입니다. 따라서 강조문자 양 옆에 (알파벳이 아닌) 멀티바이트 문자가 오더라도 작동하도록 설정을 변경합니다(물론 이는 완전한 해결책은 아니며, 더 합리적인 방법에 대해서는 고민이 필요합니다.
-  (setcar org-emphasis-regexp-components " \t('\"{[:multibyte:]")
-  (setcar (nthcdr 1 org-emphasis-regexp-components) "[:multibyte:]- \t.,:!?;'\")}\\")
-  (org-set-emph-re 'org-emphasis-regexp-components org-emphasis-regexp-components)
-
-; my/org-setting continues below
-#+END_SRC
-
-*** 모듈
-
-org-mode는 기본적으로 많은 모듈을 포함하고 있으므로, 필요한 모듈만 포함시켜 실행 속도를 높입니다. 
-
-- 어떤 모듈이 있는지는 [[http://c20.kr/wiki/Org-mode#.EB.AA.A8.EB.93.88][다음]]을 참고하세요.
-- 참고: Sacha Chua
-
-#+BEGIN_SRC emacs-lisp :tangle yes
-;; continued in my/org-setting
-(setq org-modules `(ol-bibtex
-                    ol-docview
-                    ol-info
-                    org-mouse
-                    org-tempo))
-(org-load-modules-maybe t)) ;;use-package org Ends
-#+END_SRC
-
-
-외부 모듈들은 use-package를 사용해 불러옵니다.
-
-#+BEGIN_SRC emacs-lisp :tangle no
-(use-package ox-mediawiki)
-#+END_SRC
-
-#+BEGIN_SRC emacs-lisp :tangle no
-(use-package org-journal
-  :config
-  (setq org-journal-dir "~/Dropbox/Texts/orgs/journal/")
-  )
- #+END_SRC
-
-*** 출판
-org-mode는 여러 형식으로 org 파일을 출판할 수 있게 합니다. 이 섹션에서는 관련한 설정을 정리합니다.
-
-우선 latex 관련 설정입니다.
-
-#+BEGIN_SRC emacs-lisp :tangle yes
-;; latex에 export할 때 사용할 사용자 지정 class를 정의합니다.
-;; 참고: https://superuser.com/questions/896741/how-do-i-configure-org-latex-classes-in-emacs
-(with-eval-after-load 'ox-latex
-;; ** <<Dissertation>>
-  (add-to-list 'org-latex-classes
-               '("dissertation"
-		 "\\documentclass[12pt,a4paper]{report}"
-		 ("\\chapter{%s}" . "\\chapter*{%s}")
-		 ("\\section{%s}" . "\\section*{%s}")
-		 ("\\subsection{%s}" . "\\subsection*{%s}")
-		 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")))
-;; ** <<APS journals>>
-;; ref: https://github.com/jkitchin/jmax
-  (add-to-list 'org-latex-classes 
-               '("revtex4-1"
-		 "\\documentclass{revtex4-1}
-             [NO-DEFAULT-PACKAGES]
-             [PACKAGES]
-             [EXTRA]"
-		 ("\\section{%s}" . "\\section*{%s}")
-		 ("\\subsection{%s}" . "\\subsection*{%s}")
-		 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
-		 ("\\paragraph{%s}" . "\\paragraph*{%s}")
-		 ("\\subparagraph{%s}" . "\\subparagraph*{%s}")))
-  )
-
-;; LaTeX 변환을 위해 필요한 PATH 설정을 추가합니다.
-(getenv "PATH")
-(cond
- ((eq system-type 'darwin)
-  (setenv "PATH"
-	  (concat
-	   "/Library/TeX/texbin" ":" (getenv "PATH")))))
-
-;; pdf 변환 시 bibtex를 제대로 처리하기 위한 설정
-(setq org-latex-pdf-process '("xelatex -interaction nonstopmode %f" "bibtex %b" "xelatex -interaction nonstopmode %f" "xelatex -interaction nonstopmode --synctex=-1 %f"))
-
-;; LaTeX 수식을 미리볼 수 있도록 프로그램을 설정합니다.
-(setq org-latex-create-formula-image-program 'dvipng)
-
-;; orgmode에서 LaTeX로 export할 때에는 기본적으로 label을 자동으로 생성해서 사용하므로, \ref 등을 사용하는 데에 어려움이 있습니다. 사용자 지정 label을 사용할 수 있게 설정을 바꾸어 줍니다.
-(setq org-latex-prefer-user-labels t)
-#+END_SRC
-
-[[http://gohugo.io/][Hugo]]로 출판하는 데에 쓰이는 [[https://ox-hugo.scripter.co/][ox-hugo]] 관련 설정입니다.
-
-#+BEGIN_SRC emacs-lisp :tangle yes
-(use-package ox-hugo
-  :after ox)
-#+END_SRC
-
-*** org-roam
-[[https://www.orgroam.com/][org-roam]]은 org-mode에 second brain 및 Zettelkasten 방식 워크플로우를 추가시키는 패키지입니다.
-
-#+begin_src emacs-lisp :tangle yes
-(use-package org-roam
-  :custom
-  (org-roam-directory (file-truename "~/ROAM/"))
-  :bind (("C-c n l" . org-roam-buffer-toggle)
-         ("C-c n f" . org-roam-node-find)
-	 ("C-c n g" . org-roam-graph)
-	 ("C-c n i" . org-roam-node-insert)
-	 ("C-c n c" . org-roam-capture)
-	 ;; Dailies
-	 ("C-c n j" . org-roam-dailies-capture-today))
-  :config
-  ;; If you're using a vertical completion framework, you might want a more informative completion interface
-  (setq org-roam-node-display-template (concat "${title:*} " (propertize "${tags:10}" 'face 'org-tag)))
-  (org-roam-db-autosync-mode)
-  ;; If using org-roam-protocol
-  (require 'org-roam-protocol))
-#+end_src
-
-***** org-roam-ui
-[[https://github.com/org-roam/org-roam-ui][org-roam-ui]]를 통해 org-roam의 graph 기능을 좀 더 동적으로 확장시킵니다.
-
-#+begin_src emacs-lisp :tangle yes
-(use-package org-roam-ui
-  :straight
-    (:host github :repo "org-roam/org-roam-ui" :branch "main" :files ("*.el" "out"))
-    :after org-roam
-;;         normally we'd recommend hooking orui after org-roam, but since org-roam does not have
-;;         a hookable mode anymore, you're advised to pick something yourself
-;;         if you don't care about startup time, use
-;;  :hook (after-init . org-roam-ui-mode)
-    :config
-    (setq org-roam-ui-sync-theme t
-          org-roam-ui-follow t
-          org-roam-ui-update-on-save t
-          org-roam-ui-open-on-start t))
-#+end_src
-
 ** 시스템 관련
 *** native comp
 Emacs 29부터는 native comp를 지원합니다. 컴파일 과정에서 발생하는 많은 warning은 대부분 사용자가 어떻게 할 수 없는 것이므로, 끄는 것이 간편합니다.
@@ -796,6 +636,166 @@ magit은 Emacs 상에서 Git 파일을 관리하는 솔루션입니다.
   )
 #+END_SRC
 
+** org
+org-mode는 설정 파일을 불러오는 데에도 쓸 수 있지만, 그 외에도 수많은 기능을 수행할 수 있습니다. 블로그를 작성하는 데에도, 노트를 작성하는 데에도, 스케쥴을 관리하는 데에도, 할일을 정리하는 데에도 쓸 수 있습니다.
+
+#+BEGIN_SRC emacs-lisp :tangle yes
+(use-package org
+  :straight (:type built-in) ; 내장 Org 사용
+  :mode ("\\.org\\'" . org-mode)
+  :config (my/org-setting))
+
+(defun my/org-setting ()
+  "orgmode 설치 후 추가 설정을 진행합니다."
+  ;; 기본적으로 org-mode는 shift + 방향키로 블록 선택하는 것을 막아놓고 있습니다. 이를 옵션을 통해 해제해 줍니다.
+  (setq org-support-shift-select t) 
+
+  ;; org-mode 문서를, 항목의 깊이에 따라 들여쓰기된 상태로 보이도록 설정합니다. 단, heading의 star는 숨기지 않습니다.
+  (progn
+    (setq org-startup-indented t)
+    (setq org-hide-leading-stars nil)
+    (setq org-adapt-indentation nil)
+    (setq org-src-preserve-indentation t)
+    (setq org-indent-mode-turns-on-hiding-stars nil)
+    )
+
+  ;; org-mode는 기본적으로 강조문(굵게, 이탤릭 등)을 하나의 단어에 대해서만 적용하도록 하고 있습니다. 예컨대 *이렇게*는 굵게 글씨를 쓸 수 없습니다. 조사가 들어가는 한중일 언어에 쓰기에는 부적절한 정책입니다. 따라서 강조문자 양 옆에 (알파벳이 아닌) 멀티바이트 문자가 오더라도 작동하도록 설정을 변경합니다(물론 이는 완전한 해결책은 아니며, 더 합리적인 방법에 대해서는 고민이 필요합니다.
+  (setcar org-emphasis-regexp-components " \t('\"{[:multibyte:]")
+  (setcar (nthcdr 1 org-emphasis-regexp-components) "[:multibyte:]- \t.,:!?;'\")}\\")
+  (org-set-emph-re 'org-emphasis-regexp-components org-emphasis-regexp-components)
+
+; my/org-setting continues below
+#+END_SRC
+
+*** 모듈
+
+org-mode는 기본적으로 많은 모듈을 포함하고 있으므로, 필요한 모듈만 포함시켜 실행 속도를 높입니다. 
+
+- 어떤 모듈이 있는지는 [[http://c20.kr/wiki/Org-mode#.EB.AA.A8.EB.93.88][다음]]을 참고하세요.
+- 참고: Sacha Chua
+
+#+BEGIN_SRC emacs-lisp :tangle yes
+;; continued in my/org-setting
+(setq org-modules `(ol-bibtex
+                    ol-docview
+                    ol-info
+                    org-mouse
+                    org-tempo))
+(org-load-modules-maybe t)) ;;use-package org Ends
+#+END_SRC
+
+
+외부 모듈들은 use-package를 사용해 불러옵니다.
+
+#+BEGIN_SRC emacs-lisp :tangle no
+(use-package ox-mediawiki)
+#+END_SRC
+
+#+BEGIN_SRC emacs-lisp :tangle no
+(use-package org-journal
+  :config
+  (setq org-journal-dir "~/Dropbox/Texts/orgs/journal/")
+  )
+ #+END_SRC
+
+*** 출판
+org-mode는 여러 형식으로 org 파일을 출판할 수 있게 합니다. 이 섹션에서는 관련한 설정을 정리합니다.
+
+우선 latex 관련 설정입니다.
+
+#+BEGIN_SRC emacs-lisp :tangle yes
+;; latex에 export할 때 사용할 사용자 지정 class를 정의합니다.
+;; 참고: https://superuser.com/questions/896741/how-do-i-configure-org-latex-classes-in-emacs
+(with-eval-after-load 'ox-latex
+;; ** <<Dissertation>>
+  (add-to-list 'org-latex-classes
+               '("dissertation"
+		 "\\documentclass[12pt,a4paper]{report}"
+		 ("\\chapter{%s}" . "\\chapter*{%s}")
+		 ("\\section{%s}" . "\\section*{%s}")
+		 ("\\subsection{%s}" . "\\subsection*{%s}")
+		 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")))
+;; ** <<APS journals>>
+;; ref: https://github.com/jkitchin/jmax
+  (add-to-list 'org-latex-classes 
+               '("revtex4-1"
+		 "\\documentclass{revtex4-1}
+             [NO-DEFAULT-PACKAGES]
+             [PACKAGES]
+             [EXTRA]"
+		 ("\\section{%s}" . "\\section*{%s}")
+		 ("\\subsection{%s}" . "\\subsection*{%s}")
+		 ("\\subsubsection{%s}" . "\\subsubsection*{%s}")
+		 ("\\paragraph{%s}" . "\\paragraph*{%s}")
+		 ("\\subparagraph{%s}" . "\\subparagraph*{%s}")))
+  )
+
+;; LaTeX 변환을 위해 필요한 PATH 설정을 추가합니다.
+(getenv "PATH")
+(cond
+ ((eq system-type 'darwin)
+  (setenv "PATH"
+	  (concat
+	   "/Library/TeX/texbin" ":" (getenv "PATH")))))
+
+;; pdf 변환 시 bibtex를 제대로 처리하기 위한 설정
+(setq org-latex-pdf-process '("xelatex -interaction nonstopmode %f" "bibtex %b" "xelatex -interaction nonstopmode %f" "xelatex -interaction nonstopmode --synctex=-1 %f"))
+
+;; LaTeX 수식을 미리볼 수 있도록 프로그램을 설정합니다.
+(setq org-preview-latex-default-process 'dvipng)
+
+;; orgmode에서 LaTeX로 export할 때에는 기본적으로 label을 자동으로 생성해서 사용하므로, \ref 등을 사용하는 데에 어려움이 있습니다. 사용자 지정 label을 사용할 수 있게 설정을 바꾸어 줍니다.
+(setq org-latex-prefer-user-labels t)
+#+END_SRC
+
+[[http://gohugo.io/][Hugo]]로 출판하는 데에 쓰이는 [[https://ox-hugo.scripter.co/][ox-hugo]] 관련 설정입니다.
+
+#+BEGIN_SRC emacs-lisp :tangle yes
+(use-package ox-hugo
+  :after ox)
+#+END_SRC
+
+*** org-roam
+[[https://www.orgroam.com/][org-roam]]은 org-mode에 second brain 및 Zettelkasten 방식 워크플로우를 추가시키는 패키지입니다.
+
+#+begin_src emacs-lisp :tangle yes
+(use-package org-roam
+  :custom
+  (org-roam-directory (file-truename "~/ROAM/"))
+  :bind (("C-c n l" . org-roam-buffer-toggle)
+         ("C-c n f" . org-roam-node-find)
+	 ("C-c n g" . org-roam-graph)
+	 ("C-c n i" . org-roam-node-insert)
+	 ("C-c n c" . org-roam-capture)
+	 ;; Dailies
+	 ("C-c n j" . org-roam-dailies-capture-today))
+  :config
+  ;; If you're using a vertical completion framework, you might want a more informative completion interface
+  (setq org-roam-node-display-template (concat "${title:*} " (propertize "${tags:10}" 'face 'org-tag)))
+  (org-roam-db-autosync-mode)
+  ;; If using org-roam-protocol
+  (require 'org-roam-protocol))
+#+end_src
+
+***** org-roam-ui
+[[https://github.com/org-roam/org-roam-ui][org-roam-ui]]를 통해 org-roam의 graph 기능을 좀 더 동적으로 확장시킵니다.
+
+#+begin_src emacs-lisp :tangle yes
+(use-package org-roam-ui
+  :straight
+    (:host github :repo "org-roam/org-roam-ui" :branch "main" :files ("*.el" "out"))
+    :after org-roam
+;;         normally we'd recommend hooking orui after org-roam, but since org-roam does not have
+;;         a hookable mode anymore, you're advised to pick something yourself
+;;         if you don't care about startup time, use
+;;  :hook (after-init . org-roam-ui-mode)
+    :config
+    (setq org-roam-ui-sync-theme t
+          org-roam-ui-follow t
+          org-roam-ui-update-on-save t
+          org-roam-ui-open-on-start t))
+#+end_src
+
 ** 마크업
 여러 문서를 작성하는 데에 필요한 마크업에 대한 패키지들입니다.
 
@@ -980,7 +980,7 @@ Emacs 내부에서 자체적으로 pdf 파일을 읽는 기능을 제공합니�
 
 (defun my/async-babel-tangle (org-file)
   "org 파일을 비동기적으로 변환합니다."
-  (defvar async-quite-switch)
+  (defvar async-quiet-switch)
   (let ((init-tangle-start-time (current-time))
         (async-quiet-switch "-q"))
     (async-start

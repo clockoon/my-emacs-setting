@@ -781,6 +781,7 @@ AUCTeX는 Emacs에서 더 편하게 LaTeX 파일을 편집하도록 도와주는
 #+BEGIN_SRC emacs-lisp :tangle yes
 (use-package tex
   :straight auctex   ;; auctex.el이 자동으로 로드되지 않는 문제 해결
+  :defer t
   :config
   (setq TeX-auto-save t))
 #+END_SRC

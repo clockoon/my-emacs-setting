@@ -20,7 +20,7 @@
 		  gc-cons-percentage 0.1)))
 
 ;; disable unused package inits 
-(setq package-enable-at-startup nill)
+(setq package-enable-at-startup nil)
 (when (boundp 'package-quickstart)
   (setq package-quickstart nil))
 

@@ -1,4 +1,4 @@
-;; -*- coding: utf-8 -*-
+;; -*- coding: utf-8; lexical-binding: t; -*-
 ;;; init.el --- 한국어 사용자를 위한 GNU Emacs 설정
 
 ;; Copyright (c) Sungbin Jeon 2018

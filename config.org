@@ -44,6 +44,10 @@ Emacs에 대한 한글 정보는 다음 사이트를 참고하기를 추천합�
 
 
 * 기본 설정
+우선 lexical binding을 켜줍니다.
+#+begin_src emacs-lisp :tangle yes
+;; -*- coding: utf-8; lexical-binding: t; -*-
+#+end_src
 
 ** 서버
 설정을 로딩하는 시간을 절약하기 위해, 이 설정은 Emacs를 서버-클라이언트 형태로 실행하는 방식을 지원합니다(엄밀히 말해서 실행속도는 변하지 않지만, 서버-클라이언트 방식은 한번 로딩이 끝나면 클라이언트를 여러 개 실행해도 다시 로딩할 필요가 없다는 장점이 있습니다).
@@ -146,6 +150,7 @@ Emacs는 기본 garbage collection threshold를 작게 잡고 있는데, 이를 
          'silent 'inhibit-cookies)
       (goto-char (point-max))
       (eval-print-last-sexp)))
+  (setq straight-check-for-modifications '(check-on-save find-when-checking))
   (load bootstrap-file nil 'nomessage))
 #+END_SRC
 
@@ -782,6 +787,10 @@ undo-tree는 버퍼의 변경사항 내역을 저장하고 시각적으로 보�
 magit은 Emacs 상에서 Git 파일을 관리하는 솔루션입니다.
 
 #+BEGIN_SRC emacs-lisp :tangle yes
+;; for magit dependency of transient >= 0.13
+(use-package transient
+  :defer t)
+
 (use-package magit
   :defer 2
   )
@@ -971,8 +980,8 @@ Emacs 내부에서 자체적으로 pdf 파일을 읽는 기능을 제공합니�
 
 (defun my/async-babel-tangle (org-file)
   "org 파일을 비동기적으로 변환합니다."
+  (defvar async-quite-switch)
   (let ((init-tangle-start-time (current-time))
-        (file (buffer-file-name))
         (async-quiet-switch "-q"))
     (async-start
      `(lambda ()

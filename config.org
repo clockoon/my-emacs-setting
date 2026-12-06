@@ -74,8 +74,8 @@ Emacs에 대한 한글 정보는 다음 사이트를 참고하기를 추천합�
       (unless (server-running-p) (server-start))
     (error
      (if (eq system-type 'windows-nt)
-      (shell-command (concat "takeown /r /d y /f " (subst-char-in-string ?/ ?\\ server-directory)))
-      (server-start))))
+      (shell-command (concat "takeown /r /d y /f " (subst-char-in-string ?/ ?\\ server-directory))))
+      (server-start)))
 #+END_SRC
 
 서버로 Emacs를 실행할 경우 기본적인 =C-x C-c= 단축키를 사용하면 서버 자체가 죽어버리기 위해, 이를 방지하기 위해 기본적으로 클라이언트 프레임만 닫고 서버를 죽이는 함수를 따로 생성합니다.
@@ -651,7 +651,7 @@ org-mode는 기본적으로 많은 모듈을 포함하고 있으므로, 필요�
 #+BEGIN_SRC emacs-lisp :tangle yes
 ;; continued in my/org-setting
 (setq org-modules `(ol-bibtex
-                    ol-docview
+;;                  ol-docview
                     ol-info
                     org-mouse
                     org-tempo))

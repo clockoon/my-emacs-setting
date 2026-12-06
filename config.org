@@ -601,13 +601,22 @@ undo-tree는 버퍼의 변경사항 내역을 저장하고 시각적으로 보�
 magit은 Emacs 상에서 Git 파일을 관리하는 솔루션입니다.
 
 #+BEGIN_SRC emacs-lisp :tangle yes
-;; for magit dependency of transient >= 0.13
-(use-package transient
-  :defer t)
+  ;; for magit dependency of transient >= 0.13
+  (use-package transient
+    :defer t)
 
-(use-package magit
-  :defer 2
-  )
+  (use-package magit
+    :defer t
+    :config
+    ;; reduce unnecessary git calls
+    (magit-auto-revert-mode -1)
+    (setq magit-status-headers-hook
+  	'(magit-insert-error-header magit-inert-head-branch-header))
+    (setq magit-status-sections-hook
+  	'(magit-insert-status-headers
+  	  magit-insert-untracked-files
+  	  magit-insert-unstaged-changes
+  	  magit-insert-staged-changes)))
 #+END_SRC
 
 ** org

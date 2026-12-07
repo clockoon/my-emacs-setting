@@ -261,7 +261,8 @@ Emacs는 기본적으로 한글 IME를 내장하고 있지만, 바닐라 상태�
 가독성을 위해 전역적으로 줄바꿈이 이루어지도록 설정합니다.
 
 #+BEGIN_SRC emacs-lisp :tangle yes
-(global-visual-line-mode t)
+;; enable visual line on text mode only for performance
+(add-hook 'text-mode-hook #'visual-line-mode)
 #+END_SRC
 
 모드 라인에 =2018-06-03 16:06= 형식으로 시간을 표시합니다.
@@ -485,9 +486,10 @@ Emacs를 편하게 사용하기 위한 인터페이스 관련 패키지들의 �
   (setq enable-recursive-minibuffers t)
   (setq ivy-count-format "%d/%d "))
 (use-package swiper
-  :config
+  ;; :config
   ;; enable this if you want `swiper' to use it
-  (setq search-default-mode #'char-fold-to-regexp))
+  ;; (setq search-default-mode #'char-fold-to-regexp))
+  )
 (use-package counsel
   :config
   (global-set-key "\C-s" 'swiper)
@@ -611,7 +613,7 @@ magit은 Emacs 상에서 Git 파일을 관리하는 솔루션입니다.
     ;; reduce unnecessary git calls
     (magit-auto-revert-mode -1)
     (setq magit-status-headers-hook
-  	'(magit-insert-error-header magit-inert-head-branch-header))
+  	'(magit-insert-error-header magit-insert-head-branch-header))
     (setq magit-status-sections-hook
   	'(magit-insert-status-headers
   	  magit-insert-untracked-files

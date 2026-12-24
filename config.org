@@ -356,8 +356,9 @@ Home 및 End 키가 줄의 처음과 끝으로 이동시키도록(각각 C-a, C-
 	     (setq x-font-height 18))
 	    (t (setq x-font-height 20))))
     (cond
-     ((string= opt "c") ;; "c" means "codding"
-      (set-face-attribute 'default nil :font (format "%s:pixelsize=%d" "IBM Plex Mono" (- x-font-height 1)))
+     ((string= opt "c") ;; "c" means "coding"
+      ;(set-face-attribute 'default nil :font (format "%s:pixelsize=%d" "IBM Plex Mono" (- x-font-height 1)))
+      (set-face-attribute 'default nil :font (font-spec :family "IBM Plex Mono" :size (/ (* x-font-height 5.0) 6.0)))
       (set-fontset-font "fontset-default" '(#x1100 . #x11ff) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
       (set-fontset-font "fontset-default" '#x20a9 (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
       (set-fontset-font "fontset-default" '(#x302e . #x302f) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
@@ -368,6 +369,7 @@ Home 및 End 키가 줄의 처음과 끝으로 이동시키도록(각각 C-a, C-
       (set-fontset-font "fontset-default" '(#xac00 . #xd7a3) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
       (set-fontset-font "fontset-default" '(#xd7b0 . #xd7ff) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
       (set-fontset-font "fontset-default" '(#xffa1 . #xffdc) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height))
+      (set-fontset-font "fontset-default" '(#x2500 . #x257f) (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height)) ;; box
       (set-fontset-font "fontset-default" '#xffe6 (font-spec :family "D2Coding" :registry "iso10646-1" :size x-font-height)))
      ((string= opt "s") ;; "s" means serif
       (set-face-attribute 'default nil :font (format "%s:pixelsize=%d" "Noto Serif KR" (- x-font-height 2))))

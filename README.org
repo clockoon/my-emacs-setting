@@ -1,5 +1,7 @@
 #+TITLE: MY EMACS CONFIGURATION
 
+NOTE: HUMAN-MADE, with AI-ASSISTANCE
+
 이 저장소는 개인적으로 사용하고 있는 Emacs 설정 파일을 정리합니다.
 
 * 목표

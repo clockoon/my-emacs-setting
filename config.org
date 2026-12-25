@@ -256,6 +256,31 @@ Emacs는 기본적으로 한글 IME를 내장하고 있지만, 바닐라 상태�
     (set-input-method nil)))
 #+END_SRC
 
+한글 모드에서 단축키가 제대로 동작하지 않는 문제를 해결합니다.
+
+#+begin_src emacs-lisp :tangle yes
+;; OS 한글(2벌식) 입력 상태에서 M-ㅌ -> M-x, C-ㅌ ㄴ -> C-x s 등 단축키 자동 변환
+(let ((kr-en-pairs
+       '((?ㅂ . ?q) (?ㅈ . ?w) (?ㄷ . ?e) (?ㄱ . ?r) (?ㅅ . ?t)
+         (?ㅛ . ?y) (?ㅕ . ?u) (?ㅑ . ?i) (?ㅐ . ?o) (?ㅔ . ?p)
+         (?ㅁ . ?a) (?ㄴ . ?s) (?ㅇ . ?d) (?ㄹ . ?f) (?ㅎ . ?g)
+         (?ㅗ . ?h) (?ㅓ . ?j) (?ㅏ . ?k) (?ㅣ . ?l)
+         (?ㅋ . ?z) (?ㅌ . ?x) (?ㅊ . ?c) (?ㅍ . ?v) (?ㅠ . ?b)
+         (?ㅜ . ?n) (?ㅡ . ?m)
+         (?ㅃ . ?Q) (?ㅉ . ?W) (?ㄸ . ?E) (?ㄲ . ?R) (?ㅆ . ?T)
+         (?ㅒ . ?O) (?ㅖ . ?P))))
+  (dolist (pair kr-en-pairs)
+    (let ((kr (car pair))
+          (en (cdr pair)))
+      ;; Prefix 키 뒤(예: C-x ㄴ, C-h ㄹ, ESC ㅌ) 및 읽기 전용 모드 단축키용
+      (define-key function-key-map (vector kr) (vector en))
+      ;; Modifier 조합(예: M-ㅌ, C-ㅌ, C-M-ㅌ, s-ㅋ)용
+      (dolist (mod '("C-" "M-" "C-M-" "s-"))
+        (define-key function-key-map
+          (kbd (format "%s%c" mod kr))
+          (kbd (format "%s%c" mod en)))))))
+#+end_src
+
 ** 에디터 설정
 
 가독성을 위해 전역적으로 줄바꿈이 이루어지도록 설정합니다.
@@ -486,7 +511,10 @@ Emacs를 편하게 사용하기 위한 인터페이스 관련 패키지들의 �
   :init (ivy-mode 1) ;;global setup
   (setq ivy-use-virtual-buffers t)
   (setq enable-recursive-minibuffers t)
-  (setq ivy-count-format "%d/%d "))
+  (setq ivy-count-format "%d/%d ")
+  :config
+  (with-eval-after-load 'ivy
+  (define-key ivy-minibuffer-map (kbd "S-SPC") nil)))
 (use-package swiper
   ;; :config
   ;; enable this if you want `swiper' to use it
